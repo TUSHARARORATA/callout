@@ -6,7 +6,7 @@
 
 **Read the call. Find the spot. Clutch it. A 75-second, mouse-only booth game: a teammate calls a zone, and you hit only the enemies there, while ignoring old info and your own team. The zone names vanish after 20 seconds, and in the clutch phase calls change mid-sentence.**
 
-Cloud9 x JetBrains: Sky's The Limit 2026 · Category 3: Event Mini Game · TypeScript · Canvas · WebStorm + JetBrains Air · 38 unit tests + browser tests + soak test
+Cloud9 x JetBrains: Sky's The Limit 2026 · Category 3: Event Mini Game · TypeScript · Canvas · IntelliJ IDEA · 42 unit tests + browser tests + soak test
 
 [**▶ Play it now (browser)**](https://tushararorata.github.io/callout/) ·
 [**Leaderboard screen**](https://tushararorata.github.io/callout/board.html) ·
@@ -69,7 +69,7 @@ Most booth games are a generic aim trainer. But in a real match aim is only half
 
 At the end every fan gets a **skill card**: call-to-click time (median ms), accuracy, map recall (calls cleared with the names hidden), best streak, a title (STATIC → LISTENER → ENTRY → SHOTCALLER → IGL → SKY CAPTAIN), and a rank against today's players. Top scores enter three initials with the mouse (▲ ▼ OK).
 
-**Booth tools:** an attract mode that plays itself; a second-screen leaderboard (today's top 10, all-time best, a "now playing" card with the live score and the pace rank); a hidden **operator panel** (`Ctrl+Shift+O`: event name, daily challenge seed, sound, spoken callouts, board size, CSV export, clear today, reset, fullscreen); offline support after the first load (service worker); `prefers-reduced-motion` support.
+**Booth tools:** an attract mode that plays itself; a second-screen leaderboard (today's top 10, all-time best, a "now playing" card with the live score and the pace rank); a hidden **operator panel** (`Ctrl+Shift+O`: event name, daily challenge seed, sound, spoken callouts, high-contrast colours, board size, CSV export, clear today, reset, fullscreen); offline support after the first load (service worker); `prefers-reduced-motion` support.
 
 Everything is original: the SKYLINE rooftop map, zone names, art (drawn in code) and sounds (synthesized at runtime with Web Audio). No game company's names, art or audio are used, and no GRID data is used (its licence does not allow publishing derived data).
 
@@ -92,11 +92,11 @@ git clone https://github.com/TUSHARARORATA/callout.git
 cd callout
 npm install
 npm run dev          # game at http://localhost:5173, leaderboard at /board.html
-npm test             # 38 unit tests
+npm test             # 42 unit tests
 npm run test:e2e     # browser tests + the booth soak test (uses your installed Chrome)
 ```
 
-In WebStorm, the same commands are shared run configurations in [`.run/`](.run) (Dev server, Unit tests, Browser tests, Build, Typecheck).
+In IntelliJ IDEA (or WebStorm), the same commands are shared run configurations in [`.run/`](.run) (Dev server, Unit tests, Browser tests, Build, Typecheck).
 
 ## 5. Running it at a booth
 
@@ -129,7 +129,7 @@ flowchart LR
 
 | Check | Result | Source |
 |---|---|---|
-| Unit tests (engine, map, scoring, leaderboard, booth loop) | **38 / 38 pass** | `npm test` |
+| Unit tests (engine, map, scoring, leaderboard, booth loop, settings) | **42 / 42 pass** | `npm test` |
 | Browser tests: full loop with live second screen; idle abort; corrupt store | **3 / 3 pass** (Chrome) | [`e2e/game.spec.ts`](e2e/game.spec.ts) |
 | Soak: 40 back-to-back sessions in one tab, no reload (15× clock ≈ an hour of booth play) | **40 / 40** back to attract, frame time p50 **16.7 ms**, p95 **17.6 ms**, p99 **18.1 ms**, JS heap **2.1 → 2.9 MB**, **0 errors** | [`docs/data/soak.json`](docs/data/soak.json) |
 | Score spread (200 simulated runs per level) | median casual ≈ **8.6k**, regular ≈ **22.6k**, pro ≈ **52k** | used to set the titles in [`src/engine/run.ts`](src/engine/run.ts) |
@@ -140,21 +140,23 @@ The soak numbers come from headless Chrome on one MacBook. They show the game do
 
 | Tool | What it did in this project |
 |---|---|
-| **WebStorm** | _To be filled in after the WebStorm session, with screenshots._ |
-| **JetBrains Air** | _To be filled in after the Air session, with screenshots._ |
+| **IntelliJ IDEA** | The project was opened and edited in IntelliJ IDEA. The npm run configurations in [`.run/`](.run) are committed, so anyone who opens the repo gets one-click Dev server, Unit tests, Browser tests, Build and Typecheck. |
+| **JetBrains Air** | Tried for the high-contrast colours option. That session did not produce a change, so the option was written outside Air (see below). We do not claim Air wrote any code here. |
+
+Most of the code, tests and docs were written with an AI coding agent working in a terminal, with every change gated by `npm test`, the typecheck and the browser tests.
 
 ## 9. Project layout
 
 | Path | What it is |
 |---|---|
 | `src/engine/` | Pure game logic: `run.ts` (one run), `booth.ts` (kiosk loop), `leaderboard.ts`, `map.ts`, `rules.ts` (all tuning numbers), `rng.ts`, `bot.ts` |
-| `src/ui/` | `render.ts` (canvas), `audio.ts` (Web Audio), `sync.ts` (second screen), `settings.ts` |
+| `src/ui/` | `render.ts` (canvas), `audio.ts` (Web Audio), `sync.ts` (second screen), `settings.ts`, `palette.ts` (standard and high-contrast target colours) |
 | `src/main.ts`, `index.html` | The game page and operator panel |
 | `src/board.ts`, `board.html` | The second-screen leaderboard |
 | `tests/` | Vitest unit tests |
 | `e2e/` | Playwright browser tests and the soak test |
 | `scripts/make-media.ts` | Makes the README screenshots and GIF from the real game |
-| `.run/` | Shared WebStorm run configurations |
+| `.run/` | Shared IntelliJ IDEA / WebStorm run configurations |
 | `docs/` | Images, soak data, pitch deck |
 
 ## 10. Honest limits and next steps

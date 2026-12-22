@@ -3,6 +3,7 @@ import { RULES } from '../engine/rules';
 import type { Run, Target, RunEvent } from '../engine/run';
 import type { BoothScreen } from '../engine/booth';
 import { INITIAL_ALPHABET, type ScoreEntry } from '../engine/leaderboard';
+import { targetPalette } from './palette';
 
 export const COLORS = {
   bg0: '#050d1a',
@@ -47,6 +48,9 @@ export class Renderer {
   private lastPhase = '';
   reducedMotion = false;
 
+  /** Operator option: yellow enemies and white teammates with black outlines. */
+  highContrast = false;
+
   constructor(private ctx: CanvasRenderingContext2D) {}
 
   /** Feed run events to visual effects. */
@@ -55,10 +59,10 @@ export class Renderer {
       if (e.type === 'call' || e.type === 'rotate') {
         if (e.call.phase === 'warmup') this.flashZone = { id: e.call.zones[0], at: now };
       } else if (e.type === 'hit') {
-        this.bursts.push({ x: e.target.x, y: e.target.y, color: COLORS.enemy, born: now });
+        this.bursts.push({ x: e.target.x, y: e.target.y, color: targetPalette(this.highContrast).enemy, born: now });
         this.floaters.push({ x: e.target.x, y: e.target.y - 30, text: `+${e.points}`, color: COLORS.gold, born: now });
       } else if (e.type === 'friendly') {
-        this.floaters.push({ x: e.target.x, y: e.target.y - 30, text: `FRIENDLY FIRE ${e.points}`, color: COLORS.ally, born: now });
+        this.floaters.push({ x: e.target.x, y: e.target.y - 30, text: `FRIENDLY FIRE ${e.points}`, color: targetPalette(this.highContrast).ally, born: now });
         this.shakeUntil = now + 220;
       } else if (e.type === 'stale') {
         this.floaters.push({ x: e.target.x, y: e.target.y - 30, text: `STALE INFO ${e.points}`, color: COLORS.dim, born: now });
@@ -305,6 +309,7 @@ export class Renderer {
   private targets(list: Target[], now: number, alpha: number) {
     const c = this.ctx;
     const r = RULES.targetRadius;
+    const pal = targetPalette(this.highContrast);
     for (const t of list) {
       const age = Math.min(1, (now - t.spawnAt) / 140);
       const s = this.reducedMotion ? 1 : 0.4 + 0.6 * age;
@@ -314,7 +319,7 @@ export class Renderer {
       c.scale(s, s);
       if (t.kind === 'ally') {
         // Teammate: blue diamond with a tick. Shape differs from enemies, not just colour.
-        c.fillStyle = COLORS.ally;
+        c.fillStyle = pal.ally;
         c.beginPath();
         c.moveTo(0, -r - 4);
         c.lineTo(r + 4, 0);
@@ -322,7 +327,12 @@ export class Renderer {
         c.lineTo(-r - 4, 0);
         c.closePath();
         c.fill();
-        c.strokeStyle = '#ffffff';
+        if (pal.outline) {
+          c.strokeStyle = pal.outline;
+          c.lineWidth = pal.outlineWidth;
+          c.stroke();
+        }
+        c.strokeStyle = pal.allyMark;
         c.lineWidth = 5;
         c.beginPath();
         c.moveTo(-10, 0);
@@ -331,15 +341,20 @@ export class Renderer {
         c.stroke();
       } else {
         // Enemy (fresh or stale look the same: only the callout tells them apart).
-        c.fillStyle = 'rgba(255, 77, 94, 0.22)';
+        c.fillStyle = pal.enemyGlow;
         c.beginPath();
         c.arc(0, 0, r + 10, 0, Math.PI * 2);
         c.fill();
-        c.fillStyle = COLORS.enemy;
+        c.fillStyle = pal.enemy;
         c.beginPath();
         c.arc(0, 0, r, 0, Math.PI * 2);
         c.fill();
-        c.strokeStyle = '#ffffff';
+        if (pal.outline) {
+          c.strokeStyle = pal.outline;
+          c.lineWidth = pal.outlineWidth;
+          c.stroke();
+        }
+        c.strokeStyle = pal.enemyMark;
         c.lineWidth = 4;
         c.beginPath();
         c.arc(0, 0, r * 0.55, 0, Math.PI * 2);

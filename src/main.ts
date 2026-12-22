@@ -24,6 +24,7 @@ renderer.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sfx = new Sfx();
 const channel = openChannel();
 let settings: Settings = loadSettings();
+renderer.highContrast = settings.highContrast;
 sfx.enabled = settings.sound && !TEST;
 
 const board = new Leaderboard(localStorage);
@@ -115,6 +116,7 @@ const panel = (() => {
     $<HTMLInputElement>('op-sound').checked = settings.sound;
     $<HTMLInputElement>('op-voice').checked = settings.voice;
     $<HTMLInputElement>('op-top').value = String(settings.topN);
+    $<HTMLInputElement>('op-contrast').checked = settings.highContrast;
     $('op-stats').textContent = `${board.top(100000, dayKey(clock())).length} runs today · ${board.all().length} stored · ${booth.sessions} sessions since launch`;
   };
   const apply = () => {
@@ -124,9 +126,11 @@ const panel = (() => {
       sound: $<HTMLInputElement>('op-sound').checked,
       voice: $<HTMLInputElement>('op-voice').checked,
       topN: Math.max(3, Math.min(25, Number($<HTMLInputElement>('op-top').value) || 10)),
+      highContrast: $<HTMLInputElement>('op-contrast').checked,
     };
     saveSettings(settings);
     sfx.enabled = settings.sound;
+    renderer.highContrast = settings.highContrast;
     booth.options = { dailySeed: settings.dailySeed, eventName: settings.eventName, topN: settings.topN };
     fill();
   };
