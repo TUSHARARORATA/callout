@@ -12,7 +12,11 @@ async function screen(page: Page) {
 
 /** Click real enemies with the real mouse until the run ends. */
 async function playRound(page: Page) {
-  while ((await screen(page)) !== 'results') {
+  const deadline = Date.now() + 120_000; // a 75 s run at speed 3 takes ~25 s
+  for (;;) {
+    const kind = await screen(page);
+    if (kind === 'results') return;
+    if (kind !== 'playing' || Date.now() > deadline) throw new Error(`round did not reach results (screen: ${kind})`);
     const pts = await page.evaluate(() => {
       const h = (window as unknown as { __callout: Hook }).__callout;
       const run = h.booth.screen.run;
@@ -32,6 +36,8 @@ test('full booth loop with the live leaderboard on a second screen', async ({ pa
   const boardPage = await context.newPage();
   await boardPage.goto('/board.html');
   await expect(boardPage.locator('#top')).toContainText('No runs yet today');
+  // Background tabs get no animation frames in headless Chromium, so put the game in front.
+  await page.bringToFront();
 
   expect(await screen(page)).toBe('attract');
   await page.mouse.click(800, 450);
