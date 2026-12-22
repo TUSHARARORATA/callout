@@ -10,7 +10,7 @@ Cloud9 x JetBrains: Sky's The Limit 2026 · Category 3: Event Mini Game · TypeS
 
 [**▶ Play it now (browser)**](https://tushararorata.github.io/callout/) ·
 [**Leaderboard screen**](https://tushararorata.github.io/callout/board.html) ·
-[**Demo video**](#) ·
+[**Demo video**](https://youtu.be/E_CX909YVGc) ·
 [**Pitch deck**](docs/CALLOUT-Pitch.pdf)
 
 <a href="https://tushararorata.github.io/callout/">
