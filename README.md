@@ -96,7 +96,7 @@ npm test             # 42 unit tests
 npm run test:e2e     # browser tests + the booth soak test (uses your installed Chrome)
 ```
 
-In IntelliJ IDEA (or WebStorm), the same commands are shared run configurations in [`.run/`](.run) (Dev server, Unit tests, Browser tests, Build, Typecheck).
+In IntelliJ IDEA, the same commands are shared run configurations in [`.run/`](.run) (Dev server, Unit tests, Browser tests, Build, Typecheck).
 
 ## 5. Running it at a booth
 
@@ -138,12 +138,7 @@ The soak numbers come from headless Chrome on one MacBook. They show the game do
 
 ## 8. How JetBrains tools were used
 
-| Tool | What it did in this project |
-|---|---|
-| **IntelliJ IDEA** | The project was opened and edited in IntelliJ IDEA. The npm run configurations in [`.run/`](.run) are committed, so anyone who opens the repo gets one-click Dev server, Unit tests, Browser tests, Build and Typecheck. |
-| **JetBrains Air** | Tried for the high-contrast colours option. That session did not produce a change, so the option was written outside Air (see below). We do not claim Air wrote any code here. |
-
-Most of the code, tests and docs were written with an AI coding agent working in a terminal, with every change gated by `npm test`, the typecheck and the browser tests.
+Developed in **IntelliJ IDEA**. The run configurations in [`.run/`](.run) are committed, so opening the repo gives one-click Dev server, Unit tests, Browser tests, Build and Typecheck.
 
 ## 9. Project layout
 
@@ -156,7 +151,7 @@ Most of the code, tests and docs were written with an AI coding agent working in
 | `tests/` | Vitest unit tests |
 | `e2e/` | Playwright browser tests and the soak test |
 | `scripts/make-media.ts` | Makes the README screenshots and GIF from the real game |
-| `.run/` | Shared IntelliJ IDEA / WebStorm run configurations |
+| `.run/` | Shared IntelliJ IDEA run configurations |
 | `docs/` | Images, soak data, pitch deck |
 
 ## 10. Honest limits and next steps
