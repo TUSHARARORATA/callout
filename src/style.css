@@ -1,0 +1,42 @@
+:root { color-scheme: dark; --bg:#050d1a; --panel:#0b1f3a; --edge:#2c5d92; --text:#eef6ff; --dim:#7f9cc0; --sky:#5fd4ff; --gold:#ffd166; --red:#ff4d5e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { overflow: hidden; }
+canvas#game { display: block; touch-action: none; cursor: crosshair; }
+.muted { color: var(--dim); }
+.operator { position: fixed; top: 24px; right: 24px; width: 440px; background: #0b1f3aee; border: 2px solid var(--edge); border-radius: 16px; padding: 18px 20px; z-index: 10; font-size: 15px; }
+.operator h2 { margin: 0 0 12px; font-size: 20px; } .operator h2 small { color: var(--dim); font-weight: 500; font-size: 13px; }
+.operator label { display: block; margin: 8px 0; }
+.operator input[type=text], .operator input:not([type]), .operator input[type=number] { background: #050d1a; color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 8px; margin-left: 6px; width: 180px; }
+.operator .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.operator button { background: #13355f; color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+.operator button:focus-visible, .operator input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.operator button.danger { border-color: var(--red); color: #ffd0d5; }
+
+/* Second-monitor leaderboard */
+body.board { overflow: auto; background: radial-gradient(ellipse at top, #0f2a4c, var(--bg) 70%); }
+.board main { max-width: 1760px; margin: 0 auto; padding: 3vh 3vw; min-height: 100vh; display: flex; flex-direction: column; }
+.board header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--edge); padding-bottom: 1.5vh; }
+.board h1 { margin: 0; font-size: clamp(40px, 6vw, 110px); font-weight: 900; letter-spacing: 0.02em; line-height: 1; }
+.board h1 span { font-size: 0.35em; color: var(--sky); font-weight: 800; margin-left: 0.4em; letter-spacing: 0.04em; }
+.board .kicker { margin: 0 0 6px; color: var(--sky); font-weight: 800; letter-spacing: 0.12em; font-size: clamp(14px, 1.2vw, 22px); }
+.board .date { color: var(--dim); font-size: clamp(16px, 1.6vw, 28px); font-weight: 700; }
+.board .grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 2.5vw; margin-top: 3vh; flex: 1; }
+.board ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1vh; }
+.board li { display: grid; grid-template-columns: 2.2em 3.6em 1fr 6em 6em; align-items: center; gap: 1em; background: var(--panel); border: 2px solid #17375f; border-radius: 14px; padding: 1.1vh 1.4vw; font-size: clamp(18px, 2vw, 36px); font-weight: 800; }
+.board li .pos { color: var(--dim); } .board li .ini { letter-spacing: 0.12em; } .board li .title { color: var(--dim); font-size: 0.6em; letter-spacing: 0.1em; }
+.board li .ms { color: var(--dim); font-size: 0.6em; text-align: right; } .board li .pts { text-align: right; font-variant-numeric: tabular-nums; }
+.board li.p1 { border-color: var(--gold); } .board li.p1 .pos, .board li.p1 .pts { color: var(--gold); }
+.board li.p2 { border-color: #c9d6e8; } .board li.p3 { border-color: #d08a52; }
+.board li.fresh { animation: pop 1.2s ease-out 2; }
+.board li.empty { display: block; color: var(--dim); text-align: center; }
+@keyframes pop { 0% { background: #2c5d92; } 100% { background: var(--panel); } }
+.board aside { display: flex; flex-direction: column; gap: 2vh; }
+.board .card { background: var(--panel); border: 2px solid #17375f; border-radius: 18px; padding: 2.2vh 1.6vw; }
+.board .card.live.on { border-color: var(--sky); box-shadow: 0 0 40px #5fd4ff33; }
+.board .big { margin: 0; font-size: clamp(40px, 5vw, 96px); font-weight: 900; font-variant-numeric: tabular-nums; }
+.board .mid { margin: 0; font-size: clamp(24px, 2.6vw, 48px); font-weight: 900; }
+.board .call { margin: 0.4em 0 0; color: var(--gold); font-weight: 900; font-size: clamp(18px, 1.8vw, 32px); min-height: 1.2em; }
+.board .toast { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); background: var(--gold); color: var(--bg); font-weight: 900; font-size: clamp(28px, 4vw, 72px); padding: 2vh 3vw; border-radius: 20px; box-shadow: 0 20px 80px #000a; }
+.board footer { color: var(--dim); text-align: center; margin-top: 2vh; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .board li.fresh { animation: none; } }

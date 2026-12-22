@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050d1a" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>CALLOUT · live leaderboard</title>
+  </head>
+  <body class="board">
+    <main>
+      <header>
+        <div>
+          <p class="kicker" id="event">BOOTH</p>
+          <h1>CALLOUT <span>today's top 10</span></h1>
+        </div>
+        <div class="date" id="date"></div>
+      </header>
+      <section class="grid">
+        <ol id="top" aria-live="polite"></ol>
+        <aside>
+          <div class="card live" id="live">
+            <p class="kicker">NOW PLAYING</p>
+            <p class="big" id="live-score">—</p>
+            <p id="live-meta" class="muted">Waiting for the next player</p>
+            <p id="live-call" class="call"></p>
+          </div>
+          <div class="card">
+            <p class="kicker">ALL-TIME BEST</p>
+            <p class="mid" id="best">—</p>
+          </div>
+          <div class="card">
+            <p class="kicker">TODAY</p>
+            <p class="mid" id="count">0 runs</p>
+            <p class="muted" id="avg"></p>
+          </div>
+        </aside>
+      </section>
+      <div class="toast" id="toast" hidden></div>
+      <footer>Works offline · this screen updates live from the game window on the same computer</footer>
+    </main>
+    <script type="module" src="./src/board.ts"></script>
+  </body>
+</html>

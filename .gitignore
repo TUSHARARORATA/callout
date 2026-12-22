@@ -1,0 +1,19 @@
+node_modules/
+dist/
+/demo/
+/video/
+test-results/
+playwright-report/
+.env
+.env.*
+*.log
+.DS_Store
+# JetBrains: keep shared project settings, drop per-user state
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dataSources*
+# Never commit licensed esports data
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl

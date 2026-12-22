@@ -1,0 +1,22 @@
+{
+  "sessions": 40,
+  "wallSeconds": 249,
+  "frames": 14850,
+  "frameMs": {
+    "p50": 16.7,
+    "p95": 17.6,
+    "p99": 18.1,
+    "max": 222.6
+  },
+  "heapMB": {
+    "start": 2.1,
+    "end": 2.9
+  },
+  "savedScores": 26,
+  "endScreen": "attract",
+  "transitions": 160,
+  "clockSpeed": 15,
+  "ranAt": "2026-12-22T13:37:26.885Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "errors": []
+}

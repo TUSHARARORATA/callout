@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="description" content="CALLOUT: a 75-second esports booth game. Read the teammate's call, find the spot, clutch it." />
+    <meta name="theme-color" content="#050d1a" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>CALLOUT · esports booth game</title>
+  </head>
+  <body>
+    <canvas id="game" aria-label="CALLOUT game. Click to play. A teammate calls a zone; click the red enemies in that zone, avoid blue teammates and enemies elsewhere."></canvas>
+    <div id="operator" class="operator" hidden role="dialog" aria-label="Operator panel">
+      <h2>Operator panel <small>Ctrl+Shift+O</small></h2>
+      <label>Event name <input id="op-event" maxlength="32" /></label>
+      <label><input type="checkbox" id="op-daily" /> Daily challenge (everyone gets the same calls today)</label>
+      <label><input type="checkbox" id="op-sound" /> Sound</label>
+      <label><input type="checkbox" id="op-voice" /> Spoken callouts (browser voice)</label>
+      <label>Leaderboard size <input id="op-top" type="number" min="3" max="25" /></label>
+      <p id="op-stats" class="muted"></p>
+      <div class="row">
+        <button id="op-board">Open leaderboard screen</button>
+        <button id="op-full">Fullscreen</button>
+        <button id="op-reset">Reset to attract</button>
+      </div>
+      <div class="row">
+        <button id="op-csv">Export scores (CSV)</button>
+        <button id="op-clear" class="danger">Clear today's board</button>
+        <button id="op-close">Close</button>
+      </div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
