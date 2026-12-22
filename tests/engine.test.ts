@@ -228,6 +228,20 @@ describe('report', () => {
     expect(median([3, 1, 2])).toBe(2);
     expect(median([4, 1, 3, 2])).toBe(3);
   });
+  it('reaction times are whole milliseconds even with a fractional browser clock', () => {
+    const run = new Run(11, 0.37);
+    let t = 0.37;
+    while (run.stats.hits < 3 && t < 30_000) {
+      t += 16.6667;
+      run.update(t);
+      const e = run.liveTargets().find((x) => x.kind === 'enemy');
+      if (e) run.click({ x: e.x, y: e.y }, t);
+    }
+    expect(run.stats.hits).toBeGreaterThanOrEqual(3);
+    for (const ms of run.stats.reactionsMs) expect(Number.isInteger(ms)).toBe(true);
+    expect(Number.isInteger(run.report().medianReactionMs)).toBe(true);
+    expect(median([1.4, 2.2])).toBe(2);
+  });
   it('accuracy and recall are 0..1 and safe on an empty run', () => {
     const r = new Run(1, 0).report();
     expect(r.accuracy).toBe(0);

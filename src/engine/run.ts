@@ -181,7 +181,7 @@ export class Run {
     best.alive = false;
     const call = this.call;
     if (best.kind === 'enemy') {
-      const reactionMs = Math.max(0, now - call.infoAt);
+      const reactionMs = Math.max(0, Math.round(now - call.infoAt));
       const window = call.endsAt - call.infoAt;
       const speed = Math.max(0, 1 - reactionMs / window);
       s.streak++;
@@ -328,7 +328,7 @@ export function median(values: readonly number[]): number | null {
   if (values.length === 0) return null;
   const s = values.slice().sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+  return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
 }
 
 export function buildReport(s: RunStats): RunReport {

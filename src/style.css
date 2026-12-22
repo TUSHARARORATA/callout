@@ -40,3 +40,4 @@ body.board { overflow: auto; background: radial-gradient(ellipse at top, #0f2a4c
 .board .toast { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); background: var(--gold); color: var(--bg); font-weight: 900; font-size: clamp(28px, 4vw, 72px); padding: 2vh 3vw; border-radius: 20px; box-shadow: 0 20px 80px #000a; }
 .board footer { color: var(--dim); text-align: center; margin-top: 2vh; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .board li.fresh { animation: none; } }
+canvas#game.playing { cursor: none; }

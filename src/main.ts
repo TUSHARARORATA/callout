@@ -1,6 +1,6 @@
 import './style.css';
 import { Booth } from './engine/booth';
-import { Leaderboard, dayKey } from './engine/leaderboard';
+import { Leaderboard, dayKey, INITIAL_ALPHABET } from './engine/leaderboard';
 import { Run } from './engine/run';
 import { RULES } from './engine/rules';
 import { WORLD, type Point } from './engine/map';
@@ -14,6 +14,8 @@ const params = new URLSearchParams(location.search);
 /** Test-only clock speed-up (used by the booth soak test). Ignored unless ?test=1. */
 const TEST = params.get('test') === '1';
 const SPEED = TEST ? Math.max(1, Number(params.get('speed') ?? '1')) : 1;
+/** Test-only self-play (README screenshots and the demo footage). ?test=1&autoplay=regular */
+const AUTOPLAY = TEST ? (params.get('autoplay') as keyof typeof SKILLS | null) : null;
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d', { alpha: false })!;
@@ -70,10 +72,14 @@ function primary(at: Point | undefined) {
   }
   booth.press(now, at);
 }
+let cursor: Point | null = null;
+canvas.addEventListener('pointermove', (e) => (cursor = toWorld(e)));
+canvas.addEventListener('pointerleave', () => (cursor = null));
 canvas.addEventListener('pointerdown', (e) => {
   if (panel.open) return;
   e.preventDefault();
-  primary(toWorld(e));
+  cursor = toWorld(e);
+  primary(cursor);
 });
 addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o') {
@@ -157,6 +163,38 @@ const panel = (() => {
   return api;
 })();
 
+// ---- test-only autoplay: a simulated player with a visible, smoothly moving crosshair ----
+const DEMO_INITIALS = ['ACE', 'NOV', 'JET', 'SKY', 'ZAP', 'KIT', 'RAY', 'LUX', 'MIA'];
+let autoBot: { runSeed: number; startAt: number; bot: BotDriver } | null = null;
+function autoplay(now: number) {
+  if (!AUTOPLAY) return;
+  const s = booth.screen;
+  if (s.kind === 'attract' && now - s.since > 2500) primary({ x: 800, y: 450 });
+  if (s.kind === 'playing') {
+    const run = s.run;
+    if (!autoBot || autoBot.startAt !== run.startAt) {
+      autoBot = { runSeed: run.seed, startAt: run.startAt, bot: createBot(SKILLS[AUTOPLAY] ?? SKILLS.regular, run.seed) };
+      const click = run.click.bind(run);
+      run.click = (p: Point, n: number) => {
+        cursor = { ...p };
+        click(p, n);
+      };
+    }
+    const aim = run.liveTargets().find((t) => t.kind === 'enemy' && run.call?.zones.includes(t.zone));
+    if (aim) {
+      cursor ??= { x: 800, y: 500 };
+      cursor = { x: cursor.x + (aim.x - cursor.x) * 0.2, y: cursor.y + (aim.y - cursor.y) * 0.2 };
+    }
+    autoBot.bot.tick(run, now);
+  }
+  if (s.kind === 'results' && now - s.since > 4500) primary({ x: 800, y: 450 });
+  if (s.kind === 'initials' && now - s.since > 450) {
+    const want = DEMO_INITIALS[s.seed % DEMO_INITIALS.length];
+    s.letters[s.slot] = INITIAL_ALPHABET.indexOf(want[s.slot]);
+    booth.confirmLetter(now);
+  }
+}
+
 // ---- main loop ----
 let lastScreen = '';
 let lastBeep = -1;
@@ -165,7 +203,9 @@ let lastLivePost = 0;
 function tick() {
   const now = clock();
   booth.update(now);
+  autoplay(now);
   const s = booth.screen;
+  canvas.classList.toggle('playing', s.kind === 'playing');
 
   if (s.kind !== lastScreen) {
     lastScreen = s.kind;
@@ -234,7 +274,7 @@ function tick() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
   const day = dayKey(now);
-  renderer.frame(s, now, { attractRun, top: board.top(3, day), eventName: settings.eventName, todayCount: board.top(100000, day).length });
+  renderer.frame(s, now, { attractRun, top: board.top(3, day), eventName: settings.eventName, todayCount: board.top(100000, day).length, cursor });
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

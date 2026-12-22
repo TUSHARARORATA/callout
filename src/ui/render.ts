@@ -78,7 +78,7 @@ export class Renderer {
     this.lastPhase = '';
   }
 
-  frame(screen: BoothScreen, now: number, extra: { attractRun: Run | null; top: ScoreEntry[]; eventName: string; todayCount: number }) {
+  frame(screen: BoothScreen, now: number, extra: { attractRun: Run | null; top: ScoreEntry[]; eventName: string; todayCount: number; cursor: { x: number; y: number } | null }) {
     const c = this.ctx;
     c.save();
     if (now < this.shakeUntil && !this.reducedMotion) c.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 6);
@@ -98,6 +98,7 @@ export class Renderer {
         this.targets(screen.run.liveTargets(), now, 1);
         this.effects(now);
         this.hud(screen.run, now);
+        if (extra.cursor) this.crosshair(extra.cursor.x, extra.cursor.y);
         break;
       case 'results':
         this.arena(null, now, false, 0.25);
@@ -109,6 +110,28 @@ export class Renderer {
         break;
     }
     c.restore();
+  }
+
+  /** Booth crosshair (the system cursor is hidden while playing). */
+  private crosshair(x: number, y: number) {
+    const c = this.ctx;
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 3;
+    c.shadowColor = '#000000';
+    c.shadowBlur = 4;
+    c.beginPath();
+    c.moveTo(x - 18, y);
+    c.lineTo(x - 6, y);
+    c.moveTo(x + 6, y);
+    c.lineTo(x + 18, y);
+    c.moveTo(x, y - 18);
+    c.lineTo(x, y - 6);
+    c.moveTo(x, y + 6);
+    c.lineTo(x, y + 18);
+    c.stroke();
+    c.fillStyle = COLORS.sky;
+    c.fillRect(x - 2, y - 2, 4, 4);
+    c.shadowBlur = 0;
   }
 
   private background(now: number) {
@@ -252,11 +275,19 @@ export class Renderer {
         }
         break;
       case 'garden':
-        for (let i = 0; i < 14; i++) {
-          c.beginPath();
-          c.arc(b.minX + 50 + ((i * 97) % (b.maxX - b.minX - 100)), b.minY + 40 + ((i * 53) % (b.maxY - b.minY - 80)), 16 + (i % 3) * 6, 0, Math.PI * 2);
-          c.fill();
-        }
+        // Planter boxes, each with three shrubs.
+        c.lineWidth = 4;
+        for (let row = 0; row < 2; row++)
+          for (let col = 0; col < 3; col++) {
+            const px = b.minX + 40 + col * 115;
+            const py = b.minY + 35 + row * 95;
+            c.strokeRect(px, py, 90, 56);
+            for (let k = 0; k < 3; k++) {
+              c.beginPath();
+              c.arc(px + 18 + k * 27, py + 28, 11, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
         break;
       case 'stairs':
         c.lineWidth = 5;
@@ -528,7 +559,7 @@ export class Renderer {
     c.font = `900 40px ${FONT}`;
     c.fillText(r.title, 800, 345);
     const tiles: [string, string][] = [
-      ['CALL-TO-CLICK', r.medianReactionMs === null ? '—' : `${r.medianReactionMs} ms`],
+      ['CALL-TO-CLICK', r.medianReactionMs === null ? '—' : `${Math.round(r.medianReactionMs)} ms`],
       ['ACCURACY', `${Math.round(r.accuracy * 100)}%`],
       ['MAP RECALL', `${Math.round(r.recall * 100)}%`],
       ['BEST STREAK', `${r.bestStreak}`],

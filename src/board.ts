@@ -9,7 +9,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 let highlightAt = 0;
 
 function row(e: ScoreEntry, i: number, fresh: boolean): string {
-  const ms = e.medianReactionMs === null ? '—' : `${e.medianReactionMs} ms`;
+  const ms = e.medianReactionMs === null ? '—' : `${Math.round(e.medianReactionMs)} ms`;
   return `<li class="${i < 3 ? 'podium p' + (i + 1) : ''} ${fresh ? 'fresh' : ''}">
     <span class="pos">${i + 1}</span><span class="ini">${e.initials}</span>
     <span class="title">${e.title}</span><span class="ms">${ms}</span><span class="pts">${fmt(e.score)}</span></li>`;
